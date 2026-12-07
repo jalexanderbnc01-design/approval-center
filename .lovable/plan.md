@@ -1,35 +1,17 @@
-## Problem
+# Get the app working after the remix
 
-The `demo@kb.app` account only holds the `employee` role, so the UI correctly hides:
-- The role switcher (needs 2+ roles)
-- All-requests view, Pending Approvals, User Management, Settings (need manager/admin)
-- Request type CRUD (admin only)
+The database has its tables (profiles, user_roles, request types, requests, approvals) but nothing creates a profile or role when someone signs up, so new accounts land on an empty screen.
 
-This makes the app look like a single-row read-only list, when it's actually a full role-based CRUD tool.
+## Steps
+1. Account setup on sign-up: every new account automatically gets a profile and a default "employee" role.
+2. First account becomes admin: the very first person to sign up gets the admin role, so you (signing up first) can manage the app. Later sign-ups stay regular users.
+3. Starter request types: add a few common ones (Time off, Expense reimbursement, Equipment purchase, Access request) with a simple one-step manager approval, editable later from the admin area.
+4. Check it end to end: sign up, confirm you land on the dashboard as admin, and submit a test request.
 
-## Fix
+## Technical details
+- Migration: `handle_new_user()` security-definer function plus trigger on `auth.users` insert, creating the `profiles` row and a `user_roles` row (`admin` if no admin exists yet, else default role). Backfill any existing users.
+- Seed request types and approval steps in the same migration, idempotent.
+- Test the trigger with a real sign-up in the browser.
 
-Run a data migration that grants the demo account both `admin` and `manager` roles in addition to `employee`:
-
-```sql
-INSERT INTO public.user_roles (user_id, role)
-SELECT u.id, r.role
-FROM auth.users u
-CROSS JOIN (VALUES ('admin'::app_role), ('manager'::app_role)) AS r(role)
-WHERE u.email = 'demo@kb.app'
-ON CONFLICT (user_id, role) DO NOTHING;
-```
-
-## Result
-
-After re-login (or refresh), the demo account will:
-1. Show a **Role: Admin/Manager/Employee** switcher in the top bar
-2. See all 8 seeded requests in **All Requests** (admin view)
-3. Access **Pending Approvals** with Approve / Reject / Request Changes actions
-4. Access **Admin → User Management** and **Admin → Settings** (request type CRUD with the visual form schema builder)
-
-No code changes needed — the role-based UI is already wired correctly; it just needs the right grants on the demo account.
-
-## Optional follow-up
-
-If you'd also like the seed to *guarantee* the demo account always lands as admin (e.g. for future remixes), I can update `seed_demo_data()` / `handle_new_user()` so the first user with email `demo@kb.app` is auto-promoted. Say the word and I'll add it.
+## Not included (waits for your go-ahead)
+- Deleting or resetting any data, branding or renaming the app.
