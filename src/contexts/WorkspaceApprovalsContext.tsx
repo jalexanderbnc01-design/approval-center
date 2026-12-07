@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useMemo, useCallback, ReactNode } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from '@/hooks/useAuth';
 import {
   ApprovalControlAction,
@@ -537,7 +538,7 @@ export function WorkspaceApprovalsProvider({ children }: { children: ReactNode }
             previewPayload: newReq.previewPayload,
             executionLogs: newReq.executionLogs,
             events: newReq.events,
-          },
+          } as unknown as Json,
         });
         if (error) {
           toast.error('Failed to create live request', { description: error.message });
