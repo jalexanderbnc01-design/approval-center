@@ -1,133 +1,153 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Requests & Approvals Template - Design System
-   Profound-inspired dark theme: calm, professional, internal-tool aesthetic
+/* Slate Workspace — Workspace Approvals Design System
+   Dark-first precision control plane with crisp 1px panel borders.
    All colors MUST be HSL.
 */
 
 @layer base {
   :root {
     /* Light theme (fallback) */
-    --background: 210 20% 98%;
-    --foreground: 220 20% 15%;
+    --background: 220 14% 96%;
+    --foreground: 220 14% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 20% 15%;
+    --card-foreground: 220 14% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 15%;
+    --popover-foreground: 220 14% 12%;
 
-    --primary: 160 60% 50%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 158 64% 40%;
+    --primary-foreground: 0 0% 98%;
 
-    --secondary: 210 15% 95%;
-    --secondary-foreground: 220 20% 25%;
+    --secondary: 220 12% 92%;
+    --secondary-foreground: 220 14% 20%;
 
-    --muted: 210 15% 93%;
-    --muted-foreground: 220 10% 45%;
+    --muted: 220 12% 90%;
+    --muted-foreground: 217 10% 42%;
 
-    --accent: 160 50% 95%;
-    --accent-foreground: 160 60% 50%;
+    --accent: 220 12% 91%;
+    --accent-foreground: 220 14% 12%;
 
-    --destructive: 0 62% 55%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 210 15% 88%;
-    --input: 210 15% 88%;
-    --ring: 160 60% 50%;
-    --border-hover: 210 15% 70%;
-
-    --radius: 0;
-    
-    /* Dot pattern - subtle on light */
-    --dot-pattern: 0 0% 0% / 4%;
-    
-    /* CTA accent color - Blue 500 */
-    --cta: 217 91% 60%;
-    --cta-foreground: 0 0% 100%;
-
-    /* Status colors - brand colors */
-    --status-approved: 160 60% 50%;
-    --status-rejected: 0 62% 55%;
-    --status-pending: 41 82% 51%;
-    --status-draft: 0 0% 45%;
-    --status-submitted: 228 63% 49%;
-    --status-in-review: 228 63% 49%;
-    --status-change-requested: 25 95% 53%;
-    --status-warning: 30 100% 50%;
-
-    /* Sidebar - Light */
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 15% 35%;
-    --sidebar-primary: 160 60% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 160 50% 95%;
-    --sidebar-accent-foreground: 160 60% 50%;
-    --sidebar-border: 210 15% 90%;
-    --sidebar-ring: 160 60% 50%;
-  }
-
-  /* Dark theme - Profound-inspired */
-  .dark {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 98%;
-
-    --card: 0 0% 0%;
-    --card-foreground: 0 0% 98%;
-
-    --popover: 0 0% 0%;
-    --popover-foreground: 0 0% 98%;
-
-    --primary: 160 60% 50%;
-    --primary-foreground: 0 0% 4%;
-
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 85%;
-
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 55%;
-
-    --accent: 0 0% 12%;
-    --accent-foreground: 0 0% 85%;
-
-    --destructive: 0 62% 55%;
+    --destructive: 0 70% 52%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 14%;
-    --input: 0 0% 14%;
-    --ring: 160 60% 50%;
-    --border-hover: 0 1% 28%;
+    --border: 217 12% 84%;
+    --input: 217 12% 84%;
+    --ring: 158 64% 40%;
+    --border-hover: 217 12% 70%;
+    --panel-hover: 220 14% 94%;
+
+    --radius: 0.25rem;
     
-    /* CTA accent color - Blue 500 (same in dark mode) */
-    --cta: 217 91% 60%;
+    /* Dot pattern - subtle on light */
+    --dot-pattern: 0 0% 0% / 3%;
+    
+    /* CTA accent color - Blue 500 */
+    --cta: 213 94% 55%;
     --cta-foreground: 0 0% 100%;
+
+    /* Semantic status & entity tokens */
+    --status-approved: 158 64% 40%;
+    --status-rejected: 0 70% 52%;
+    --status-pending: 40 73% 48%;
+    --status-draft: 217 9% 48%;
+    --status-submitted: 213 80% 52%;
+    --status-in-review: 213 80% 52%;
+    --status-change-requested: 28 85% 50%;
+    --status-warning: 36 90% 50%;
+    --status-ai: 255 75% 60%;
+    --status-system: 213 84% 55%;
+    --status-running: 192 80% 42%;
+    --status-queued: 230 60% 56%;
+    --status-scheduled: 270 60% 56%;
+    --status-product-review: 172 68% 40%;
+    --status-deferred: 215 14% 50%;
+    --status-blocked: 12 78% 52%;
+    --status-expired: 217 8% 45%;
+
+    /* Sidebar - Light */
+    --sidebar-background: 220 14% 98%;
+    --sidebar-foreground: 220 12% 28%;
+    --sidebar-primary: 158 64% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 92%;
+    --sidebar-accent-foreground: 220 14% 12%;
+    --sidebar-border: 217 12% 86%;
+    --sidebar-ring: 158 64% 40%;
+  }
+
+  /* Dark theme - Slate Workspace (#101113 bg, #17191C sidebar, #222427 panels, #35383C borders) */
+  .dark {
+    --background: 220 9% 7%;
+    --foreground: 220 8% 92%;
+
+    --card: 216 7% 14%;
+    --card-foreground: 220 8% 92%;
+
+    --popover: 216 8% 12%;
+    --popover-foreground: 220 8% 92%;
+
+    --primary: 158 64% 52%;
+    --primary-foreground: 220 12% 7%;
+
+    --secondary: 214 8% 17%;
+    --secondary-foreground: 220 8% 90%;
+
+    --muted: 214 8% 17%;
+    --muted-foreground: 217 7% 61%;
+
+    --accent: 214 8% 17%;
+    --accent-foreground: 220 8% 92%;
+
+    --destructive: 0 70% 60%;
+    --destructive-foreground: 220 8% 96%;
+
+    --border: 214 6% 22%;
+    --input: 216 8% 12%;
+    --ring: 158 64% 52%;
+    --border-hover: 214 6% 32%;
+    --panel-hover: 214 8% 17%;
+    
+    /* CTA accent color - System Blue #60A5FA */
+    --cta: 213 94% 68%;
+    --cta-foreground: 220 12% 7%;
     
     /* Dot pattern - subtle on dark */
-    --dot-pattern: 0 0% 100% / 5%;
+    --dot-pattern: 220 8% 92% / 3%;
 
-    /* Status colors - dark mode */
-    --status-approved: 160 60% 50%;
-    --status-rejected: 0 62% 55%;
-    --status-pending: 41 82% 51%;
-    --status-draft: 0 0% 45%;
-    --status-submitted: 228 63% 49%;
-    --status-in-review: 228 63% 49%;
-    --status-change-requested: 25 95% 53%;
-    --status-warning: 30 100% 50%;
+    /* Semantic status & entity tokens (#34D399, #E5B454, #E05252, #A78BFA, #60A5FA) */
+    --status-approved: 158 64% 52%;
+    --status-rejected: 0 70% 60%;
+    --status-pending: 40 73% 61%;
+    --status-draft: 217 7% 55%;
+    --status-submitted: 213 94% 68%;
+    --status-in-review: 213 94% 68%;
+    --status-change-requested: 28 88% 60%;
+    --status-warning: 40 73% 61%;
+    --status-ai: 255 92% 76%;
+    --status-system: 213 94% 68%;
+    --status-running: 192 86% 58%;
+    --status-queued: 228 84% 72%;
+    --status-scheduled: 270 76% 74%;
+    --status-product-review: 172 66% 54%;
+    --status-deferred: 217 8% 58%;
+    --status-blocked: 12 80% 60%;
+    --status-expired: 217 6% 48%;
 
-    /* Sidebar - Dark */
-    --sidebar-background: 0 0% 0%;
-    --sidebar-foreground: 0 0% 75%;
-    --sidebar-primary: 160 60% 50%;
-    --sidebar-primary-foreground: 0 0% 4%;
-    --sidebar-accent: 0 0% 10%;
-    --sidebar-accent-foreground: 0 0% 90%;
-    --sidebar-border: 0 0% 14%;
-    --sidebar-ring: 160 60% 50%;
+    /* Sidebar - Dark (#17191C) */
+    --sidebar-background: 216 10% 10%;
+    --sidebar-foreground: 220 8% 82%;
+    --sidebar-primary: 158 64% 52%;
+    --sidebar-primary-foreground: 220 12% 7%;
+    --sidebar-accent: 214 8% 17%;
+    --sidebar-accent-foreground: 220 8% 94%;
+    --sidebar-border: 214 6% 22%;
+    --sidebar-ring: 158 64% 52%;
   }
 }
 
@@ -138,7 +158,7 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   }
 }
 

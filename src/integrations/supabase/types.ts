@@ -320,6 +320,222 @@ export type Database = {
         }
         Relationships: []
       }
+      workspace_permission_rules: {
+        Row: {
+          allow_communication: boolean
+          allow_publish: boolean
+          allow_read: boolean
+          allow_write: boolean
+          allowed_paths: string[]
+          auto_approve_enabled: boolean
+          autonomy_level: string
+          capability: string
+          created_at: string
+          expires_at: string | null
+          external_services: string[]
+          id: string
+          is_active: boolean
+          max_cost_usd: number
+          max_duration_sec: number
+          max_frequency_per_hour: number
+          name: string
+          target_system: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow_communication?: boolean
+          allow_publish?: boolean
+          allow_read?: boolean
+          allow_write?: boolean
+          allowed_paths?: string[]
+          auto_approve_enabled?: boolean
+          autonomy_level?: string
+          capability: string
+          created_at?: string
+          expires_at?: string | null
+          external_services?: string[]
+          id?: string
+          is_active?: boolean
+          max_cost_usd?: number
+          max_duration_sec?: number
+          max_frequency_per_hour?: number
+          name: string
+          target_system: string
+          updated_at?: string
+        }
+        Update: {
+          allow_communication?: boolean
+          allow_publish?: boolean
+          allow_read?: boolean
+          allow_write?: boolean
+          allowed_paths?: string[]
+          auto_approve_enabled?: boolean
+          autonomy_level?: string
+          capability?: string
+          created_at?: string
+          expires_at?: string | null
+          external_services?: string[]
+          id?: string
+          is_active?: boolean
+          max_cost_usd?: number
+          max_duration_sec?: number
+          max_frequency_per_hour?: number
+          name?: string
+          target_system?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      workspace_request_events: {
+        Row: {
+          actor_label: string
+          actor_type: string
+          actor_user_id: string | null
+          comment: string | null
+          created_at: string
+          event_type: string
+          from_status: string | null
+          id: string
+          metadata: NonNullable<Json>
+          request_id: string
+          to_status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_label: string
+          actor_type?: string
+          actor_user_id?: string | null
+          comment?: string | null
+          created_at?: string
+          event_type: string
+          from_status?: string | null
+          id?: string
+          metadata?: NonNullable<Json>
+          request_id: string
+          to_status?: string | null
+        }
+        Update: {
+          actor_label?: string
+          actor_type?: string
+          actor_user_id?: string | null
+          comment?: string | null
+          created_at?: string
+          event_type?: string
+          from_status?: string | null
+          id?: string
+          metadata?: NonNullable<Json>
+          request_id?: string
+          to_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_request_events_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_requests: {
+        Row: {
+          ai_model: string | null
+          ai_provider: string | null
+          approval_gate: string
+          assigned_agent: string | null
+          category: string
+          created_at: string
+          estimated_cost_usd: number
+          estimated_duration_sec: number
+          execution_method: string
+          id: string
+          owner_user_id: string | null
+          payload: NonNullable<Json>
+          priority: string
+          queue_position: number | null
+          request_code: string
+          risk_level: string
+          scheduled_for: string | null
+          short_description: string
+          source_system: string
+          status: string
+          task_name: string
+          updated_at: string
+          workflow_ref: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ai_model?: string | null
+          ai_provider?: string | null
+          approval_gate?: string
+          assigned_agent?: string | null
+          category: string
+          created_at?: string
+          estimated_cost_usd?: number
+          estimated_duration_sec?: number
+          execution_method?: string
+          id?: string
+          owner_user_id?: string | null
+          payload?: NonNullable<Json>
+          priority?: string
+          queue_position?: number | null
+          request_code: string
+          risk_level?: string
+          scheduled_for?: string | null
+          short_description?: string
+          source_system: string
+          status?: string
+          task_name: string
+          updated_at?: string
+          workflow_ref?: string | null
+        }
+        Update: {
+          ai_model?: string | null
+          ai_provider?: string | null
+          approval_gate?: string
+          assigned_agent?: string | null
+          category?: string
+          created_at?: string
+          estimated_cost_usd?: number
+          estimated_duration_sec?: number
+          execution_method?: string
+          id?: string
+          owner_user_id?: string | null
+          payload?: NonNullable<Json>
+          priority?: string
+          queue_position?: number | null
+          request_code?: string
+          risk_level?: string
+          scheduled_for?: string | null
+          short_description?: string
+          source_system?: string
+          status?: string
+          task_name?: string
+          updated_at?: string
+          workflow_ref?: string | null
+        }
+        Relationships: []
+      }
+      workspace_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

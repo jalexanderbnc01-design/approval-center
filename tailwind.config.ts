@@ -13,12 +13,17 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["IBM Plex Sans", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        "panel-hover": "hsl(var(--panel-hover))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -50,6 +55,25 @@ export default {
         cta: {
           DEFAULT: "hsl(var(--cta))",
           foreground: "hsl(var(--cta-foreground))",
+        },
+        status: {
+          approved: "hsl(var(--status-approved))",
+          rejected: "hsl(var(--status-rejected))",
+          pending: "hsl(var(--status-pending))",
+          draft: "hsl(var(--status-draft))",
+          submitted: "hsl(var(--status-submitted))",
+          "in-review": "hsl(var(--status-in-review))",
+          "change-requested": "hsl(var(--status-change-requested))",
+          warning: "hsl(var(--status-warning))",
+          ai: "hsl(var(--status-ai))",
+          system: "hsl(var(--status-system))",
+          running: "hsl(var(--status-running))",
+          queued: "hsl(var(--status-queued))",
+          scheduled: "hsl(var(--status-scheduled))",
+          "product-review": "hsl(var(--status-product-review))",
+          deferred: "hsl(var(--status-deferred))",
+          blocked: "hsl(var(--status-blocked))",
+          expired: "hsl(var(--status-expired))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
