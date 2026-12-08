@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "registryVersion": "1.0.0",
+  "authority": "Slate Approval Authority",
+  "sourceFile": "src/capabilities/approval-capabilities.json",
+  "capabilities": [
+    {
+      "capabilityId": "approval.create",
+      "description": "Submit a new structured approval request from an AI agent, workflow, or system service.",
+      "requiredPermissions": ["approvals:submit"],
+      "forbiddenActors": ["self_approve"],
+      "supportedOperations": ["create_g1", "create_g2", "create_g3"],
+      "errors": ["VALIDATION_ERROR", "DUPLICATE_REQUEST", "POLICY_BLOCKED_L0", "COST_LIMIT_EXCEEDED"]
+    },
+    {
+      "capabilityId": "approval.status",
+      "description": "Retrieve the current status, revision, and structured human decision for a request.",
+      "requiredPermissions": ["approvals:read"],
+      "supportedOperations": ["poll_status", "fetch_decision"],
+      "errors": ["REQUEST_NOT_FOUND"]
+    },
+    {
+      "capabilityId": "approval.wait",
+      "description": "Register a suspended AI/workflow execution checkpoint and obtain a resume reference while awaiting human confirmation.",
+      "requiredPermissions": ["approvals:submit", "execution:suspend"],
+      "supportedOperations": ["suspend_g1", "suspend_g2"],
+      "errors": ["REQUEST_NOT_FOUND", "INVALID_STATE_TRANSITION"]
+    },
+    {
+      "capabilityId": "approval.update",
+      "description": "Submit a revised request (incrementing revision and requiring renewed human approval when material fields change).",
+      "requiredPermissions": ["approvals:submit"],
+      "supportedOperations": ["revise_plan", "update_cost", "resubmit"],
+      "errors": ["REQUEST_NOT_FOUND", "VALIDATION_ERROR", "TERMINAL_STATE_LOCKED"]
+    },
+    {
+      "capabilityId": "approval.cancel",
+      "description": "Withdraw a pending or waiting approval request on behalf of the originating task.",
+      "requiredPermissions": ["approvals:submit"],
+      "supportedOperations": ["withdraw"],
+      "errors": ["REQUEST_NOT_FOUND", "INVALID_STATE_TRANSITION"]
+    },
+    {
+      "capabilityId": "approval.list",
+      "description": "Query existing approval requests filtered by status, source system, gate, or task ID.",
+      "requiredPermissions": ["approvals:read"],
+      "supportedOperations": ["list", "filter"],
+      "errors": ["VALIDATION_ERROR"]
+    },
+    {
+      "capabilityId": "approval.permissions",
+      "description": "Inspect effective L0-L4 permission rules, cost ceilings, and restricted destinations.",
+      "requiredPermissions": ["permissions:read"],
+      "supportedOperations": ["inspect_rules", "preflight_check"],
+      "errors": ["PERMISSION_DENIED"]
+    },
+    {
+      "capabilityId": "approval.submit_product",
+      "description": "Submit a completed deliverable artifact for Gate G3 human Product Review.",
+      "requiredPermissions": ["approvals:submit", "products:submit"],
+      "supportedOperations": ["submit_g3"],
+      "errors": ["REQUEST_NOT_FOUND", "APPROVAL_REQUIRED_BEFORE_PRODUCT"]
+    },
+    {
+      "capabilityId": "approval.request_information",
+      "description": "Ask the human operator a clarifying question or propose selectable options before proceeding.",
+      "requiredPermissions": ["approvals:submit"],
+      "supportedOperations": ["ask_question", "propose_options"],
+      "errors": ["VALIDATION_ERROR"]
+    }
+  ]
+}

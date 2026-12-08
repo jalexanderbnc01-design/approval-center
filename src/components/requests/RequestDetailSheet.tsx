@@ -1,9 +1,10 @@
 import { ResponsiveSheet } from '@/components/ui/responsive-sheet';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { ActivityTimeline } from './ActivityTimeline';
 import { Separator } from '@/components/ui/separator';
-import { Calendar, User, AlertTriangle } from 'lucide-react';
+import { Calendar, User, AlertTriangle, CheckCircle2, MessageSquare, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { useRequestActivity } from '@/hooks/useRequestActivity';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -23,13 +24,19 @@ interface RequestDetailSheetProps {
   request: Request | RequestWithSubmitter | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  reviewActions?: {
+    onApprove: () => void;
+    onRequestChanges: () => void;
+    onReject: () => void;
+    isProcessing?: boolean;
+  };
 }
 
 function hasSubmitter(request: Request | RequestWithSubmitter): request is RequestWithSubmitter {
   return 'submitter' in request && request.submitter !== undefined;
 }
 
-export function RequestDetailSheet({ request, open, onOpenChange }: RequestDetailSheetProps) {
+export function RequestDetailSheet({ request, open, onOpenChange, reviewActions }: RequestDetailSheetProps) {
   const { data: activities = [], isLoading: activitiesLoading } = useRequestActivity(request?.id);
   const isMobile = useIsMobile();
 
@@ -172,6 +179,43 @@ export function RequestDetailSheet({ request, open, onOpenChange }: RequestDetai
           <h3 className="text-sm font-medium text-foreground mb-4">Activity</h3>
           <ActivityTimeline activities={activities} isLoading={activitiesLoading} />
         </div>
+
+        {reviewActions && (
+          <>
+            <Separator className="bg-border" />
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Button
+                type="button"
+                onClick={reviewActions.onApprove}
+                disabled={reviewActions.isProcessing}
+                className="flex-1 rounded-full bg-foreground text-background hover:bg-foreground/90 gap-1.5"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                Approve
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={reviewActions.onRequestChanges}
+                disabled={reviewActions.isProcessing}
+                className="rounded-full gap-1.5"
+              >
+                <MessageSquare className="h-4 w-4" />
+                Request changes
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={reviewActions.onReject}
+                disabled={reviewActions.isProcessing}
+                className="rounded-full gap-1.5"
+              >
+                <XCircle className="h-4 w-4" />
+                Reject
+              </Button>
+            </div>
+          </>
+        )}
       </div>
     </ResponsiveSheet>
   );

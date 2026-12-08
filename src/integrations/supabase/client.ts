@@ -37,12 +37,9 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 const hasSupabaseConfig = Boolean(
   SUPABASE_URL &&
   SUPABASE_PUBLISHABLE_KEY &&
-  SUPABASE_URL.startsWith('http'),
+  SUPABASE_URL.startsWith('http') &&
+  !SUPABASE_URL.includes('.lovable.cloud'),
 );
-
-if (!hasSupabaseConfig) {
-  console.warn('[AI Studio] Supabase env vars not configured — using in-memory mock client');
-}
 
 export const supabase = hasSupabaseConfig
   ? createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {

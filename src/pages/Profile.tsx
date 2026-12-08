@@ -1,109 +1,31 @@
-import { useState, useEffect } from 'react';
+import { ArrowLeft, Mail, ShieldCheck, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Separator } from '@/components/ui/separator';
-import { User, Mail, Building, Users, Save, ArrowLeft } from 'lucide-react';
-import { toast } from 'sonner';
-import { z } from 'zod';
-
-const nameSchema = z
-  .string()
-  .trim()
-  .max(50, 'Must be less than 50 characters');
+import { useWorkspaceCenter } from '@/contexts/WorkspaceCenterContext';
 
 export default function Profile() {
-  const { profile, role, user, refreshProfile } = useAuth();
+  const { userIdentity, mode, settings } = useWorkspaceCenter();
   const navigate = useNavigate();
-  
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    if (profile) {
-      setFirstName(profile.first_name || '');
-      setLastName(profile.last_name || '');
-    }
-  }, [profile]);
-
-  const getInitials = () => {
-    const first = firstName?.charAt(0) || '';
-    const last = lastName?.charAt(0) || '';
-    return (first + last).toUpperCase() || 'U';
-  };
-
-  const getRoleBadgeVariant = (role: string | null) => {
-    switch (role) {
-      case 'admin': return 'default';
-      case 'manager': return 'secondary';
-      default: return 'outline';
-    }
-  };
-
-  const handleSave = async () => {
-    if (!user) return;
-
-    const firstResult = nameSchema.safeParse(firstName);
-    const lastResult = nameSchema.safeParse(lastName);
-    if (!firstResult.success || !lastResult.success) {
-      toast.error('Validation Error', {
-        description:
-          (firstResult.success ? lastResult : firstResult).error.errors[0].message,
-      });
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          first_name: firstResult.data,
-          last_name: lastResult.data,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', user.id);
-
-      if (error) throw error;
-
-      // Refresh the profile in the global context
-      await refreshProfile();
-
-      toast.success('Profile updated', {
-        description: 'Your profile has been saved successfully.',
-      });
-    } catch (error) {
-      toast.error('Error', {
-        description: 'Failed to update profile. Please try again.',
-      });
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const displayName = firstName && lastName 
-    ? `${firstName} ${lastName}` 
-    : profile?.email || 'User';
-
-  const roleLabel = role 
-    ? role.charAt(0).toUpperCase() + role.slice(1) 
-    : 'Employee';
+  const initials = userIdentity.name
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
     <AppLayout>
-      <div className="space-y-8">
-        {/* Header */}
-        <div className="flex items-center gap-4 animate-fade-up opacity-0 [animation-fill-mode:forwards]">
-          <Button 
-            variant="ghost" 
+      <div className="space-y-6">
+        <div className="flex items-center gap-3">
+          <Button
+            variant="ghost"
             size="icon"
             onClick={() => navigate(-1)}
             className="text-muted-foreground hover:text-foreground"
@@ -112,144 +34,64 @@ export default function Profile() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">My Profile</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              View and update your personal information
+            <h1 className="text-xl font-bold tracking-tight text-foreground">
+              Operator Authority Profile
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              Host-provided identity used for human-in-the-loop approval signatures
             </p>
           </div>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          {/* Profile Overview Card */}
-          <Card className="lg:col-span-1 animate-fade-up opacity-0 [animation-fill-mode:forwards] border-border bg-card" style={{ animationDelay: '50ms' }}>
-            <CardContent className="pt-6">
-              <div className="flex flex-col items-center text-center">
-                <Avatar className="h-20 w-20 mb-4">
-                  <AvatarFallback className="text-xl bg-primary/10 text-primary">
-                    {getInitials()}
-                  </AvatarFallback>
-                </Avatar>
-                <h2 className="text-lg font-medium text-foreground">{displayName}</h2>
-                <p className="text-sm text-muted-foreground mb-3 break-all">{profile?.email}</p>
-                <Badge variant={getRoleBadgeVariant(role)}>
-                  {roleLabel}
-                </Badge>
-                
-                <Separator className="my-4 w-full bg-border" />
-                
-                <div className="w-full space-y-3 text-left">
-                  <div className="flex items-center gap-3 text-sm">
-                    <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground truncate">{profile?.email}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm">
-                    <Building className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground">
-                      {profile?.status === 'active' ? 'Active' : 'Inactive'}
-                    </span>
-                  </div>
-                </div>
-              </div>
+          <Card className="border-border bg-card">
+            <CardContent className="pt-6 flex flex-col items-center text-center">
+              <Avatar className="h-16 w-16 mb-3 rounded-sm">
+                <AvatarFallback className="text-lg bg-primary/15 text-primary rounded-sm font-mono">
+                  {initials || 'WO'}
+                </AvatarFallback>
+              </Avatar>
+              <h2 className="text-base font-semibold text-foreground">{userIdentity.name}</h2>
+              <p className="text-xs text-muted-foreground mb-3">{userIdentity.email}</p>
+              <Badge variant="outline" className="capitalize rounded-sm border-primary/40 text-primary bg-primary/10">
+                <ShieldCheck className="h-3 w-3 mr-1" /> {userIdentity.role} Authority
+              </Badge>
             </CardContent>
           </Card>
 
-          {/* Personal Information Card */}
-          <Card className="lg:col-span-2 animate-fade-up opacity-0 [animation-fill-mode:forwards] border-border bg-card" style={{ animationDelay: '100ms' }}>
+          <Card className="lg:col-span-2 border-border bg-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-foreground">
-                <User className="h-5 w-5" />
-                Personal Information
+              <CardTitle className="text-base flex items-center gap-2">
+                <User className="h-4 w-4 text-primary" />
+                Slate Host Identity &amp; Authority Scope
               </CardTitle>
-              <CardDescription>
-                Update your personal details here
+              <CardDescription className="text-xs">
+                Provided by the Slate Workspace host container via WorkspaceApprovalCenter props
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="firstName" className="text-foreground">First Name</Label>
-                  <Input
-                    id="firstName"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Enter your first name"
-                    className="bg-input border-border"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="lastName" className="text-foreground">Last Name</Label>
-                  <Input
-                    id="lastName"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Enter your last name"
-                    className="bg-input border-border"
-                  />
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <Label className="text-[11px]">Display Name</Label>
+                <Input value={userIdentity.name} disabled className="h-8 text-xs mt-1 bg-muted" />
+              </div>
+              <div>
+                <Label className="text-[11px]">Email</Label>
+                <div className="flex items-center h-8 px-3 mt-1 rounded-sm border border-border bg-muted text-muted-foreground gap-2">
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>{userIdentity.email}</span>
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-foreground">Email Address</Label>
+              <div>
+                <Label className="text-[11px]">Active Runtime Mode</Label>
+                <Input value={mode.toUpperCase()} disabled className="h-8 text-xs font-mono mt-1 bg-muted" />
+              </div>
+              <div>
+                <Label className="text-[11px]">Global Cost Ceiling</Label>
                 <Input
-                  id="email"
-                  value={profile?.email || ''}
+                  value={`$${settings.globalCostLimitUsd.toFixed(2)} USD`}
                   disabled
-                  className="bg-muted border-border"
+                  className="h-8 text-xs font-mono mt-1 bg-muted"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Email cannot be changed. Contact an administrator if you need to update it.
-                </p>
-              </div>
-
-              <Separator className="bg-border" />
-
-              <div className="flex justify-end">
-                <Button onClick={handleSave} disabled={isSaving} className="w-full sm:w-auto">
-                  <Save className="h-4 w-4 mr-2" />
-                  {isSaving ? 'Saving...' : 'Save Changes'}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Work Information Card */}
-          <Card className="lg:col-span-3 animate-fade-up opacity-0 [animation-fill-mode:forwards] border-border bg-card" style={{ animationDelay: '150ms' }}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-foreground">
-                <Users className="h-5 w-5" />
-                Work Information
-              </CardTitle>
-              <CardDescription>
-                Your role and organizational details (read-only)
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="space-y-2">
-                  <Label className="text-foreground">Role</Label>
-                  <div className="flex items-center h-10 px-3 rounded-md border border-border bg-muted">
-                    <Badge variant={getRoleBadgeVariant(role)} className="font-normal">
-                      {roleLabel}
-                    </Badge>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-foreground">Status</Label>
-                  <div className="flex items-center h-10 px-3 rounded-md border border-border bg-muted">
-                    <Badge 
-                      variant={profile?.status === 'active' ? 'default' : 'secondary'}
-                      className="font-normal"
-                    >
-                      {profile?.status === 'active' ? 'Active' : 'Inactive'}
-                    </Badge>
-                  </div>
-                </div>
-                <div className="space-y-2 sm:col-span-2 lg:col-span-1">
-                  <Label className="text-foreground">Manager</Label>
-                  <div className="flex items-center h-10 px-3 rounded-md border border-border bg-muted text-sm text-muted-foreground">
-                    {profile?.manager_id ? 'Assigned' : 'Not assigned'}
-                  </div>
-                </div>
               </div>
             </CardContent>
           </Card>

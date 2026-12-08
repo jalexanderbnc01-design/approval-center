@@ -1,317 +1,233 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { FileText, Plus, Search } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { RequestCard } from '@/components/requests/RequestCard';
-import { NewRequestSheet } from '@/components/requests/NewRequestSheet';
-import { RequestDetailSheet } from '@/components/requests/RequestDetailSheet';
-import { EditRequestSheet } from '@/components/requests/EditRequestSheet';
-import { Skeleton } from '@/components/ui/skeleton';
-import { StatusBadge } from '@/components/shared/StatusBadge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { FileText, Plus, AlertCircle, Search, User, Calendar } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
-import { useRequests, useAllRequests, Request, RequestWithSubmitter } from '@/hooks/useRequests';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
-import { useBreakpoint } from '@/hooks/use-mobile';
-
-const isEditable = (status: string) => status === 'draft' || status === 'change_requested';
-
-// Mobile card for admin requests view
-function AdminRequestCard({ 
-  request, 
-  onClick 
-}: { 
-  request: RequestWithSubmitter; 
-  onClick: () => void;
-}) {
-  const submitterName = request.submitter
-    ? `${request.submitter.first_name || ''} ${request.submitter.last_name || ''}`.trim() || request.submitter.email
-    : 'Unknown';
-
-  return (
-    <Card 
-      className="p-4 border-border bg-card cursor-pointer card-interactive"
-      onClick={onClick}
-    >
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <Badge variant="outline" className="text-xs font-medium">
-            {request.request_type?.name || 'Unknown'}
-          </Badge>
-          <StatusBadge status={request.status} />
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <User className="h-3.5 w-3.5" />
-          <span className="truncate">{submitterName}</span>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Calendar className="h-3 w-3" />
-          <span>Created {format(new Date(request.created_at), 'MMM d, yyyy')}</span>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-function AdminRequestsView() {
-  const { data: allRequests = [], isLoading } = useAllRequests();
-  const [selectedRequest, setSelectedRequest] = useState<RequestWithSubmitter | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const { isMobileOrTablet } = useBreakpoint();
-
-  const filteredRequests = allRequests.filter((request) => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
-    const submitterName = `${request.submitter?.first_name || ''} ${request.submitter?.last_name || ''}`.toLowerCase();
-    const typeName = request.request_type?.name?.toLowerCase() || '';
-    return (
-      submitterName.includes(query) ||
-      typeName.includes(query) ||
-      request.status.toLowerCase().includes(query)
-    );
-  });
-
-  const getSubmitterName = (request: RequestWithSubmitter) => {
-    if (!request.submitter) return 'Unknown';
-    const { first_name, last_name, email } = request.submitter;
-    if (first_name || last_name) {
-      return `${first_name || ''} ${last_name || ''}`.trim();
-    }
-    return email;
-  };
-
-  return (
-    <>
-      <PageHeader
-        title="All Requests"
-        description="Monitor and audit all requests in the system"
-      />
-
-      <Card className="animate-fade-up opacity-0 [animation-fill-mode:forwards] border-border bg-card" style={{ animationDelay: '100ms' }}>
-        <CardHeader>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <CardTitle className="text-foreground">Request Overview</CardTitle>
-              <CardDescription>
-                {allRequests.length} total request{allRequests.length === 1 ? '' : 's'} in the system
-              </CardDescription>
-            </div>
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search requests..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <Skeleton key={i} className="h-12 w-full" />
-              ))}
-            </div>
-          ) : filteredRequests.length > 0 ? (
-            isMobileOrTablet ? (
-              // Mobile: Card layout
-              <div className="space-y-3">
-                {filteredRequests.map((request) => (
-                  <AdminRequestCard
-                    key={request.id}
-                    request={request}
-                    onClick={() => setSelectedRequest(request)}
-                  />
-                ))}
-              </div>
-            ) : (
-              // Desktop: Table layout
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Submitted By</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Created</TableHead>
-                    <TableHead>Updated</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredRequests.map((request) => (
-                    <TableRow 
-                      key={request.id}
-                      className="cursor-pointer"
-                      onClick={() => setSelectedRequest(request)}
-                    >
-                      <TableCell className="font-medium">
-                        {getSubmitterName(request)}
-                      </TableCell>
-                      <TableCell>{request.request_type?.name || 'Unknown'}</TableCell>
-                      <TableCell>
-                        <StatusBadge status={request.status} />
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {format(new Date(request.created_at), 'MMM d, yyyy')}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {format(new Date(request.updated_at), 'MMM d, yyyy')}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )
-          ) : (
-            <EmptyState
-              icon={FileText}
-              title={searchQuery ? 'No matching requests' : 'No requests yet'}
-              description={searchQuery ? 'Try adjusting your search query' : 'No requests have been submitted to the system'}
-            />
-          )}
-        </CardContent>
-      </Card>
-
-      <RequestDetailSheet
-        request={selectedRequest}
-        open={!!selectedRequest}
-        onOpenChange={(open) => !open && setSelectedRequest(null)}
-      />
-    </>
-  );
-}
-
-function EmployeeRequestsView() {
-  const { profile } = useAuth();
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [selectedRequest, setSelectedRequest] = useState<Request | null>(null);
-  const [editingRequest, setEditingRequest] = useState<Request | null>(null);
-  
-  const { data: userRequests = [], isLoading } = useRequests(profile?.id);
-
-  const handleRequestClick = (request: Request) => {
-    if (isEditable(request.status)) {
-      setEditingRequest(request);
-    } else {
-      setSelectedRequest(request);
-    }
-  };
-
-  const needsAttentionRequests = userRequests.filter(r => r.status === 'change_requested');
-  const otherRequests = userRequests.filter(r => r.status !== 'change_requested');
-
-  return (
-    <>
-      <PageHeader
-        title="My Requests"
-        description="View and manage your submitted requests"
-        action={{
-          label: 'New Request',
-          icon: Plus,
-          onClick: () => setSheetOpen(true)
-        }}
-      />
-
-      {needsAttentionRequests.length > 0 && (
-        <Card className="animate-fade-up opacity-0 [animation-fill-mode:forwards] border-[hsl(var(--status-change-requested))]/30 bg-card" style={{ animationDelay: '100ms' }}>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <AlertCircle className="h-5 w-5 text-[hsl(var(--status-change-requested))]" />
-              <CardTitle className="text-foreground">Needs Your Attention</CardTitle>
-            </div>
-            <CardDescription>
-              These requests require changes before they can be approved
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {needsAttentionRequests.map((request) => (
-                <RequestCard 
-                  key={request.id} 
-                  request={request} 
-                  onClick={() => handleRequestClick(request)}
-                />
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="animate-fade-up opacity-0 [animation-fill-mode:forwards] border-border bg-card" style={{ animationDelay: needsAttentionRequests.length > 0 ? '200ms' : '100ms' }}>
-        <CardHeader>
-          <CardTitle className="text-foreground">All Requests</CardTitle>
-          <CardDescription>
-            {userRequests.length > 0 
-              ? `You have ${userRequests.length} request${userRequests.length === 1 ? '' : 's'}`
-              : 'A list of all your submitted requests'
-            }
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-24 w-full" />
-              ))}
-            </div>
-          ) : otherRequests.length > 0 ? (
-            <div className="space-y-3">
-              {otherRequests.map((request) => (
-                <RequestCard 
-                  key={request.id} 
-                  request={request}
-                  onClick={() => handleRequestClick(request)}
-                />
-              ))}
-            </div>
-          ) : userRequests.length === 0 ? (
-            <EmptyState
-              icon={FileText}
-              title="No requests found"
-              description="You haven't submitted any requests yet"
-              action={{
-                label: 'Create Your First Request',
-                icon: Plus,
-                onClick: () => setSheetOpen(true)
-              }}
-            />
-          ) : null}
-        </CardContent>
-      </Card>
-
-      <NewRequestSheet 
-        open={sheetOpen} 
-        onOpenChange={setSheetOpen}
-      />
-
-      <RequestDetailSheet
-        request={selectedRequest}
-        open={!!selectedRequest}
-        onOpenChange={(open) => !open && setSelectedRequest(null)}
-      />
-
-      <EditRequestSheet
-        request={editingRequest}
-        open={!!editingRequest}
-        onOpenChange={(open) => !open && setEditingRequest(null)}
-      />
-    </>
-  );
-}
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { RequestInspector } from '@/components/workspace/RequestInspector';
+import {
+  ApprovalStatusBadge,
+  GateBadge,
+  PriorityBadge,
+  RequestTypeBadge,
+  RiskBadge,
+  SourceSystemBadge,
+} from '@/components/workspace/StatusBadges';
+import { useWorkspaceCenter } from '@/contexts/WorkspaceCenterContext';
+import {
+  AGENT_SYSTEMS,
+  APPROVAL_STATUSES,
+  REQUEST_TYPES,
+  REQUEST_TYPE_LABELS,
+} from '@/schemas/ApprovalRequest';
 
 export default function Requests() {
-  const { isAdmin } = useAuth();
+  const { requests, setBuilderOpen } = useWorkspaceCenter();
+  const [search, setSearch] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+
+  const filtered = useMemo(() => {
+    return requests.filter((r) => {
+      if (sourceFilter !== 'all' && r.source.system !== sourceFilter) return false;
+      if (typeFilter !== 'all' && r.requestType !== typeFilter) return false;
+      if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+      if (search.trim()) {
+        const q = search.toLowerCase();
+        const hay = `${r.requestId} ${r.taskId} ${r.title} ${r.description} ${r.source.system} ${r.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [requests, sourceFilter, typeFilter, statusFilter, search]);
+
+  const activeRequest = useMemo(
+    () => requests.find((r) => r.requestId === selectedRequestId) ?? null,
+    [requests, selectedRequestId],
+  );
 
   return (
     <AppLayout>
-      <div className="space-y-8">
-        {isAdmin ? <AdminRequestsView /> : <EmployeeRequestsView />}
+      <div className="space-y-6">
+        <PageHeader
+          title="All Requests"
+          description="Complete authorization ledger across all AI agents, workflows, and system services"
+        >
+          <Button size="sm" className="h-9 text-xs gap-1.5" onClick={() => setBuilderOpen(true)}>
+            <Plus className="h-3.5 w-3.5" /> New Request
+          </Button>
+        </PageHeader>
+
+        <Card className="border-border bg-card">
+          <CardHeader className="pb-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <CardTitle className="text-base">Authorization Ledger</CardTitle>
+                <CardDescription className="text-xs">
+                  Showing {filtered.length} of {requests.length} requests — click any row to inspect or decide
+                </CardDescription>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative w-full sm:w-56">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search ID, title, agent..."
+                    className="pl-8 h-8 text-xs"
+                  />
+                </div>
+                <Select value={sourceFilter} onValueChange={setSourceFilter}>
+                  <SelectTrigger className="h-8 w-40 text-xs">
+                    <SelectValue placeholder="Source" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Sources</SelectItem>
+                    {AGENT_SYSTEMS.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {s}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                  <SelectTrigger className="h-8 w-44 text-xs">
+                    <SelectValue placeholder="Type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Request Types</SelectItem>
+                    {REQUEST_TYPES.map((t) => (
+                      <SelectItem key={t} value={t}>
+                        {REQUEST_TYPE_LABELS[t]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="h-8 w-40 text-xs">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    {APPROVAL_STATUSES.map((st) => (
+                      <SelectItem key={st} value={st} className="capitalize">
+                        {st.replace(/_/g, ' ')}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-0">
+            {filtered.length > 0 ? (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-xs">ID</TableHead>
+                      <TableHead className="text-xs">Source</TableHead>
+                      <TableHead className="text-xs">Request</TableHead>
+                      <TableHead className="text-xs">Type</TableHead>
+                      <TableHead className="text-xs">Gate</TableHead>
+                      <TableHead className="text-xs">Risk</TableHead>
+                      <TableHead className="text-xs">Priority</TableHead>
+                      <TableHead className="text-xs text-right">Est Cost</TableHead>
+                      <TableHead className="text-xs">Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filtered.map((req) => (
+                      <TableRow
+                        key={req.requestId}
+                        className="cursor-pointer hover:bg-secondary/40"
+                        onClick={() => setSelectedRequestId(req.requestId)}
+                      >
+                        <TableCell className="font-mono text-xs text-muted-foreground whitespace-nowrap">
+                          {req.requestId}
+                        </TableCell>
+                        <TableCell>
+                          <SourceSystemBadge system={req.source.system} />
+                        </TableCell>
+                        <TableCell className="max-w-[280px]">
+                          <div className="text-xs font-medium text-foreground truncate">
+                            {req.title}
+                          </div>
+                          <div className="text-[11px] text-muted-foreground truncate">
+                            {req.category} · rev #{req.revision}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <RequestTypeBadge requestType={req.requestType} />
+                        </TableCell>
+                        <TableCell>
+                          <GateBadge gate={req.approvalGate} compact />
+                        </TableCell>
+                        <TableCell>
+                          <RiskBadge risk={req.risk} />
+                        </TableCell>
+                        <TableCell>
+                          <PriorityBadge priority={req.priority} />
+                        </TableCell>
+                        <TableCell className="text-right font-mono text-xs tabular-nums">
+                          ${req.estimatedCost.amount.toFixed(2)}
+                        </TableCell>
+                        <TableCell>
+                          <ApprovalStatusBadge status={req.status} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            ) : (
+              <div className="p-8">
+                <EmptyState
+                  icon={FileText}
+                  title="No matching requests"
+                  description="Adjust your search query or filters, or submit a new request."
+                />
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
+
+      <Sheet
+        open={Boolean(activeRequest)}
+        onOpenChange={(open) => !open && setSelectedRequestId(null)}
+      >
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-2xl p-0 bg-card border-border flex flex-col"
+        >
+          <SheetTitle className="sr-only">
+            {activeRequest?.title || 'Request Inspector'}
+          </SheetTitle>
+          <RequestInspector request={activeRequest} />
+        </SheetContent>
+      </Sheet>
     </AppLayout>
   );
 }

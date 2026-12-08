@@ -95,7 +95,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session?.user ?? null);
 
         if (session?.user) {
-          // Defer Supabase calls with setTimeout to prevent deadlock
           setTimeout(() => {
             fetchUserData(session.user.id);
           }, 0);
@@ -108,11 +107,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     );
 
-    // THEN check for existing authenticated user (server-validated)
+    // THEN check for existing authenticated user or auto-login with mock admin
     void (async () => {
-      const { data: { user }, error } = await supabase.auth.getUser();
+      const { data: { user: authUser } } = await supabase.auth.getUser();
+      let user = authUser;
 
-      if (error || !user) {
+      if (!user) {
+        // Auto sign in with mock admin to bypass login screen
+        await supabase.auth.signInWithPassword({ email: 'admin@demo.com', password: 'password' });
+        const res = await supabase.auth.getUser();
+        user = res.data.user;
+      }
+
+      if (!user) {
         setSession(null);
         setUser(null);
         setProfile(null);

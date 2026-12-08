@@ -45,8 +45,6 @@ export function usePendingApprovals() {
     queryFn: async () => {
       if (!profile?.id) return [];
 
-      // For managers: get requests from their direct reports that are in_review or submitted
-      // For admins: get all requests that are in_review or submitted
       const { data, error } = await supabase
         .from('requests')
         .select(`
@@ -54,7 +52,7 @@ export function usePendingApprovals() {
           request_type:request_types(id, name, category),
           submitter:profiles!requests_submitter_id_fkey(id, first_name, last_name, email)
         `)
-        .in('status', ['submitted', 'in_review'])
+        .in('status', ['submitted', 'in_review', 'change_requested', 'approved', 'rejected'])
         .order('created_at', { ascending: false });
 
       if (error) throw error;

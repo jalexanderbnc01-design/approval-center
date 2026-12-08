@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ApprovalEvent",
+  "type": "object",
+  "required": [
+    "eventId",
+    "idempotencyKey",
+    "eventType",
+    "timestamp",
+    "requestId",
+    "taskId",
+    "revision",
+    "actor",
+    "actorType",
+    "summary"
+  ],
+  "properties": {
+    "eventId": { "type": "string" },
+    "idempotencyKey": { "type": "string" },
+    "eventType": {
+      "enum": [
+        "approval.request.created",
+        "approval.request.updated",
+        "approval.request.pending",
+        "approval.request.approved",
+        "approval.request.rejected",
+        "approval.request.deferred",
+        "approval.request.expired",
+        "approval.request.revoked",
+        "approval.changes.requested",
+        "approval.information.provided",
+        "execution.requested",
+        "execution.started",
+        "execution.waiting",
+        "execution.resumed",
+        "execution.completed",
+        "execution.failed",
+        "product.review.requested",
+        "product.approved",
+        "product.rejected"
+      ]
+    },
+    "timestamp": { "type": "string" },
+    "requestId": { "type": "string" },
+    "taskId": { "type": "string" },
+    "workflowId": { "type": ["string", "null"] },
+    "runId": { "type": ["string", "null"] },
+    "actionId": { "type": ["string", "null"] },
+    "revision": { "type": "integer", "minimum": 1 },
+    "actor": { "type": "string" },
+    "actorType": { "enum": ["human", "agent", "system"] },
+    "fromStatus": { "type": "string" },
+    "toStatus": { "type": "string" },
+    "summary": { "type": "string" },
+    "payload": { "type": "object" }
+  }
+}

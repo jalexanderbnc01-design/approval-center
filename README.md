@@ -1,24 +1,26 @@
-# Approval Center
+# Workspace Approvals — AI & System Authorization Center
 
-Create a knowledge file for a new project
+Human-in-the-loop authorization, governance, and operation control plane built for **Slate Workspace**.
 
-This project was built with [Lovable](https://lovable.dev).
+## Core Capabilities
 
-## Build with Lovable
+- **Three Approval Gates (`G1`, `G2`, `G3`)**:
+  - **G1 — Task Approval**: Confirm proposed AI/system execution plans before starting.
+  - **G2 — Action Approval**: Pause mid-execution on sensitive or irreversible steps and resume cleanly without restarting prior completed steps.
+  - **G3 — Product Review**: Inspect final deliverables, files, and actual API cost before completion.
+- **16 Request Types**: Task confirmation, execution plan, workflow, action authorization, file modification, code execution, terminal command, API expenditure, email/message sending, calendar modification, automation activation, information request, option selection, permission request, product review, and system modification.
+- **14 Confirmation Controls**: Approve, Approve & Run, Approve & Schedule, Approve & Queue, Approve Selected, Reject, Modify, Request Changes, Request Information, Defer, Select Option, Provide Answer, Revoke, and Dry Run.
+- **Three Runtime Modes**:
+  - `Demo`: Preloaded realistic Slate Workspace multi-agent scenario.
+  - `Simulation`: Local AI Wait/Resume engine with G1/G2/G3 checkpoints and no external dependencies.
+  - `Live`: Connects to Slate Host (`http://localhost:3002` by default) with explicit health checks and zero silent fallback to simulation.
+- **L0–L4 Permission Governance**: Blocks AI self-approval, enforces spend ceilings, allowed paths, communication blocks, and expiration.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/c52b8d74-f9dd-40be-93e6-e76f14fae876).
+## Running Locally
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
+npm install
 npm run dev
 ```
+
+Open `http://localhost:3000`.

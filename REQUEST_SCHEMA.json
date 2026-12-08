@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ApprovalRequest",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "taskId",
+    "revision",
+    "source",
+    "title",
+    "description",
+    "requestType",
+    "approvalGate",
+    "category",
+    "priority",
+    "risk",
+    "estimatedCost",
+    "proposedActions",
+    "expectedOutput",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "requestId": { "type": "string" },
+    "taskId": { "type": "string" },
+    "workflowId": { "type": ["string", "null"] },
+    "runId": { "type": ["string", "null"] },
+    "actionId": { "type": ["string", "null"] },
+    "revision": { "type": "integer", "minimum": 1 },
+    "idempotencyKey": { "type": "string" },
+    "resumeRef": { "type": ["string", "null"] },
+    "source": {
+      "type": "object",
+      "required": ["system", "agentId", "type"],
+      "properties": {
+        "system": { "type": "string" },
+        "agentId": { "type": "string" },
+        "type": { "enum": ["ai", "system", "workflow", "human"] }
+      }
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "requestType": {
+      "enum": [
+        "task_confirmation",
+        "execution_plan_confirmation",
+        "workflow_confirmation",
+        "action_authorization",
+        "file_modification",
+        "code_execution",
+        "terminal_command",
+        "api_expenditure",
+        "email_message_sending",
+        "calendar_modification",
+        "automation_activation",
+        "information_request",
+        "option_selection",
+        "permission_request",
+        "product_review",
+        "system_modification"
+      ]
+    },
+    "approvalGate": { "enum": ["G1", "G2", "G3"] },
+    "category": { "type": "string" },
+    "priority": { "enum": ["critical", "high", "medium", "low"] },
+    "risk": { "enum": ["critical", "high", "medium", "low"] },
+    "estimatedCost": {
+      "type": "object",
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string" }
+      }
+    },
+    "estimatedMinutes": { "type": "number", "minimum": 0 },
+    "proposedActions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["actionId", "capability", "description", "required"],
+        "properties": {
+          "actionId": { "type": "string" },
+          "capability": { "type": "string" },
+          "description": { "type": "string" },
+          "required": { "type": "boolean" },
+          "selected": { "type": "boolean" },
+          "requiresGate": { "enum": ["G1", "G2", "G3"] }
+        }
+      }
+    },
+    "requiredPermissions": { "type": "array", "items": { "type": "string" } },
+    "affectedResources": { "type": "array", "items": { "type": "string" } },
+    "expectedOutput": { "type": "string" },
+    "attachments": { "type": "array" },
+    "status": {
+      "enum": [
+        "draft",
+        "proposed",
+        "pending_approval",
+        "in_review",
+        "changes_requested",
+        "approved",
+        "scheduled",
+        "queued",
+        "running",
+        "waiting",
+        "verifying",
+        "product_review",
+        "completed",
+        "rejected",
+        "deferred",
+        "blocked",
+        "failed",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "createdAt": { "type": ["string", "null"] },
+    "expiresAt": { "type": ["string", "null"] },
+    "metadata": { "type": "object" }
+  }
+}

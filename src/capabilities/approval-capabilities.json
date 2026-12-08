@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "registryVersion": "1.0.0",
+  "authority": "Slate Approval Authority",
+  "capabilities": [
+    {
+      "capabilityId": "approval.create",
+      "description": "Submit a new structured approval request from an AI agent, workflow, or system service.",
+      "requiredPermissions": ["approvals:submit"],
+      "forbiddenActors": ["self_approve"],
+      "supportedOperations": ["create_g1", "create_g2", "create_g3"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["schemaVersion", "taskId", "source", "title", "description", "requestType", "approvalGate", "category", "priority", "risk", "estimatedCost", "expectedOutput"],
+        "properties": {
+          "schemaVersion": { "type": "integer", "const": 1 },
+          "taskId": { "type": "string" },
+          "workflowId": { "type": ["string", "null"] },
+          "runId": { "type": ["string", "null"] },
+          "actionId": { "type": ["string", "null"] },
+          "idempotencyKey": { "type": "string" },
+          "source": {
+            "type": "object",
+            "required": ["system", "agentId", "type"],
+            "properties": {
+              "system": { "type": "string" },
+              "agentId": { "type": "string" },
+              "type": { "enum": ["ai", "system", "workflow", "human"] }
+            }
+          },
+          "requestType": { "type": "string" },
+          "approvalGate": { "enum": ["G1", "G2", "G3"] },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "proposedActions": { "type": "array" },
+          "estimatedCost": { "type": "object" },
+          "expectedOutput": { "type": "string" },
+          "expiresAt": { "type": ["string", "null"] }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "requestId": { "type": "string" },
+          "status": { "type": "string" },
+          "revision": { "type": "integer" },
+          "createdAt": { "type": "string" }
+        }
+      },
+      "errors": ["VALIDATION_ERROR", "DUPLICATE_REQUEST", "POLICY_BLOCKED_L0", "COST_LIMIT_EXCEEDED"]
+    },
+    {
+      "capabilityId": "approval.status",
+      "description": "Retrieve the current status, revision, and structured human decision (if decided) for a request.",
+      "requiredPermissions": ["approvals:read"],
+      "supportedOperations": ["poll_status", "fetch_decision"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["requestId"],
+        "properties": {
+          "requestId": { "type": "string" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "requestId": { "type": "string" },
+          "status": { "type": "string" },
+          "revision": { "type": "integer" },
+          "decision": { "type": ["object", "null"] }
+        }
+      },
+      "errors": ["REQUEST_NOT_FOUND"]
+    },
+    {
+      "capabilityId": "approval.wait",
+      "description": "Register a suspended AI/workflow execution checkpoint and obtain a resume reference while awaiting human confirmation.",
+      "requiredPermissions": ["approvals:submit", "execution:suspend"],
+      "supportedOperations": ["suspend_g1", "suspend_g2"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["requestId", "runId"],
+        "properties": {
+          "requestId": { "type": "string" },
+          "runId": { "type": "string" },
+          "actionId": { "type": ["string", "null"] },
+          "checkpointState": { "type": "object" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "requestId": { "type": "string" },
+          "resumeRef": { "type": "string" },
+          "status": { "type": "string", "const": "waiting" }
+        }
+      },
+      "errors": ["REQUEST_NOT_FOUND", "INVALID_STATE_TRANSITION"]
+    },
+    {
+      "capabilityId": "approval.update",
+      "description": "Submit a revised request (incrementing revision and requiring renewed human approval when material fields change).",
+      "requiredPermissions": ["approvals:submit"],
+      "supportedOperations": ["revise_plan", "update_cost", "resubmit"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["requestId", "patch"],
+        "properties": {
+          "requestId": { "type": "string" },
+          "patch": { "type": "object" },
+          "revisionReason": { "type": "string" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "requestId": { "type": "string" },
+          "revision": { "type": "integer" },
+          "status": { "type": "string" }
+        }
+      },
+      "errors": ["REQUEST_NOT_FOUND", "VALIDATION_ERROR", "TERMINAL_STATE_LOCKED"]
+    },
+    {
+      "capabilityId": "approval.cancel",
+      "description": "Withdraw a pending or waiting approval request on behalf of the originating task.",
+      "requiredPermissions": ["approvals:submit"],
+      "supportedOperations": ["withdraw"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["requestId"],
+        "properties": {
+          "requestId": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "requestId": { "type": "string" },
+          "status": { "type": "string", "const": "cancelled" }
+        }
+      },
+      "errors": ["REQUEST_NOT_FOUND", "INVALID_STATE_TRANSITION"]
+    },
+    {
+      "capabilityId": "approval.list",
+      "description": "Query existing approval requests filtered by status, source system, gate, or task ID.",
+      "requiredPermissions": ["approvals:read"],
+      "supportedOperations": ["list", "filter"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string" },
+          "sourceSystem": { "type": "string" },
+          "approvalGate": { "enum": ["G1", "G2", "G3"] },
+          "taskId": { "type": "string" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array" },
+          "total": { "type": "integer" }
+        }
+      },
+      "errors": ["VALIDATION_ERROR"]
+    },
+    {
+      "capabilityId": "approval.permissions",
+      "description": "Inspect effective L0-L4 permission rules, cost ceilings, and restricted destinations for a target agent or capability.",
+      "requiredPermissions": ["permissions:read"],
+      "supportedOperations": ["inspect_rules", "preflight_check"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agentSystem": { "type": "string" },
+          "capability": { "type": "string" },
+          "estimatedCostUsd": { "type": "number" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "effectiveLevel": { "enum": ["L0", "L1", "L2", "L3", "L4"] },
+          "requiresHumanApproval": { "type": "boolean" },
+          "matchingRules": { "type": "array" }
+        }
+      },
+      "errors": ["PERMISSION_DENIED"]
+    },
+    {
+      "capabilityId": "approval.submit_product",
+      "description": "Submit a completed deliverable artifact for Gate G3 human Product Review.",
+      "requiredPermissions": ["approvals:submit", "products:submit"],
+      "supportedOperations": ["submit_g3"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["requestId", "deliverable"],
+        "properties": {
+          "requestId": { "type": "string" },
+          "deliverable": {
+            "type": "object",
+            "required": ["title", "artifactType", "summary", "files", "previewContent"]
+          },
+          "actualCostUsd": { "type": "number" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "requestId": { "type": "string" },
+          "status": { "type": "string", "const": "product_review" }
+        }
+      },
+      "errors": ["REQUEST_NOT_FOUND", "APPROVAL_REQUIRED_BEFORE_PRODUCT"]
+    },
+    {
+      "capabilityId": "approval.request_information",
+      "description": "Ask the human operator a clarifying question or propose selectable options before proceeding.",
+      "requiredPermissions": ["approvals:submit"],
+      "supportedOperations": ["ask_question", "propose_options"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["taskId", "source", "questionPrompt"],
+        "properties": {
+          "taskId": { "type": "string" },
+          "source": { "type": "object" },
+          "questionPrompt": { "type": "string" },
+          "options": { "type": "array" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "requestId": { "type": "string" },
+          "status": { "type": "string", "const": "pending_approval" }
+        }
+      },
+      "errors": ["VALIDATION_ERROR"]
+    }
+  ]
+}

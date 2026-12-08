@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ApprovalDecision",
+  "type": "object",
+  "required": [
+    "requestId",
+    "taskId",
+    "revision",
+    "decision",
+    "control",
+    "approvedBy",
+    "deciderType",
+    "approvedActions",
+    "excludedActions",
+    "executionMode",
+    "decidedAt"
+  ],
+  "properties": {
+    "requestId": { "type": "string" },
+    "taskId": { "type": "string" },
+    "workflowId": { "type": ["string", "null"] },
+    "runId": { "type": ["string", "null"] },
+    "actionId": { "type": ["string", "null"] },
+    "revision": { "type": "integer", "minimum": 1 },
+    "decision": {
+      "enum": [
+        "approved",
+        "approved_selected",
+        "rejected",
+        "changes_requested",
+        "info_requested",
+        "deferred",
+        "option_selected",
+        "answer_provided",
+        "revoked",
+        "dry_run"
+      ]
+    },
+    "control": {
+      "enum": [
+        "approve",
+        "approve_and_run",
+        "approve_and_schedule",
+        "approve_and_queue",
+        "approve_selected",
+        "reject",
+        "modify",
+        "request_changes",
+        "request_info",
+        "defer",
+        "select_option",
+        "provide_answer",
+        "revoke",
+        "dry_run"
+      ]
+    },
+    "approvedBy": { "type": "string" },
+    "deciderType": { "type": "string", "const": "human" },
+    "approvedActions": { "type": "array", "items": { "type": "string" } },
+    "excludedActions": { "type": "array", "items": { "type": "string" } },
+    "additionalInstructions": { "type": "string" },
+    "explanation": { "type": "string" },
+    "selectedOptionId": { "type": ["string", "null"] },
+    "answerText": { "type": ["string", "null"] },
+    "scheduledFor": { "type": ["string", "null"] },
+    "executionMode": {
+      "enum": ["authorize_only", "run_now", "schedule", "queue", "wait_revision", "none"]
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "maximumCost": { "type": "number", "minimum": 0 },
+        "externalPublishingAllowed": { "type": "boolean" },
+        "requireG2ForSensitiveActions": { "type": "boolean" }
+      }
+    },
+    "decidedAt": { "type": ["string", "null"] }
+  }
+}
